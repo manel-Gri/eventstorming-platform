@@ -1,0 +1,42 @@
+server:
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: collaboration-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/collab_db}
+    username: ${DB_USER:collab}
+    password: ${DB_PASSWORD:collab}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    consumer:
+      group-id: collaboration-service
+      auto-offset-reset: earliest
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:eventstorming}
+    password: ${RABBITMQ_PASSWORD:eventstorming}
+    listener:
+      simple:
+        # Après 3 essais, la tâche part dans la queue *.dlq au lieu de boucler.
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  jwt:
+    # Même secret que le Modeling Service. Obligatoire : aucun défaut n'est fourni.
+    secret: ${JWT_SECRET}
+    issuer: eventstorming-platform
+  modeling-service:
+    url: ${MODELING_URL:http://localhost:8081}

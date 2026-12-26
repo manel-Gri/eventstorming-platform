@@ -1,0 +1,31 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: modeling-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/modeling_db}
+    username: ${DB_USER:modeling}
+    password: ${DB_PASSWORD:modeling}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP:localhost:9092}
+    producer:
+      acks: all
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    username: ${RABBITMQ_USER:eventstorming}
+    password: ${RABBITMQ_PASSWORD:eventstorming}
+    publisher-confirm-type: simple
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  jwt:
+    # Même secret que le Collaboration Service. Obligatoire : aucun défaut n'est fourni.
+    secret: ${JWT_SECRET}
+    issuer: eventstorming-platform
+    ttl: 12h
+  outbox:
+    delay-ms: 300

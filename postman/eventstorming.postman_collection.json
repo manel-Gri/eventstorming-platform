@@ -1,0 +1,596 @@
+{
+  "info": {
+    "name": "EventStorming Platform — scénario de démonstration",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "À exécuter dans l'ordre, avec « Run collection »."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "modelingUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "collabUrl",
+      "value": "http://localhost:8082"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Créer un compte",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/auth/register",
+        "description": "Le jeton est réutilisé par toutes les requêtes suivantes.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alice\",\n  \"email\": \"{{email}}\",\n  \"password\": \"motdepasse\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('email', `alice-${Date.now()}@example.com`);",
+              "pm.collectionVariables.set('tries', 0);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "1. Créer le workshop",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"E-Commerce EventStorming\",\n  \"description\": \"Parcours de commande\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('workshopId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Ajouter l'Actor Customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/actors",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Customer\",\n  \"x\": 0,\n  \"y\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('actorId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3a. Ajouter la Command PlaceOrder",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/notes",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"COMMAND\",\n  \"label\": \"PlaceOrder\",\n  \"x\": 220,\n  \"y\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('commandId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3b. Ajouter le Domain Event OrderPlaced",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/notes",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"EVENT\",\n  \"label\": \"OrderPlaced\",\n  \"x\": 660,\n  \"y\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('eventId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4a. Relier Customer → PlaceOrder",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/links",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceId\": \"{{actorId}}\",\n  \"targetId\": \"{{commandId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4b. Relier PlaceOrder → OrderPlaced",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/links",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceId\": \"{{commandId}}\",\n  \"targetId\": \"{{eventId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Historique et validation : Missing Aggregate",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{collabUrl}}/api/activities?workshopId={{workshopId}}",
+        "description": "Kafka a transmis les événements au Collaboration Service."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tries = Number(pm.collectionVariables.get('tries') || 0);",
+              "const ready = pm.response.code === 200 && pm.response.json().activities.length >= 6;",
+              "if (!ready && tries < 20) {",
+              "  pm.collectionVariables.set('tries', tries + 1);",
+              "  setTimeout(() => {}, 500);",
+              "  pm.execution.setNextRequest(pm.info.requestName);",
+              "  return;",
+              "}",
+              "pm.collectionVariables.set('tries', 0);",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('6 activités enregistrées', () => pm.expect(body.activities).to.have.lengthOf(6));",
+              "pm.test('Aggregate manquant', () => pm.expect(body.validation.status).to.eql('MISSING_AGGREGATE'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5b. Ajouter l'Aggregate Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/notes",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"AGGREGATE\",\n  \"label\": \"Order\",\n  \"x\": 440,\n  \"y\": 120\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('aggregateId', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5c. Relier PlaceOrder → Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/links",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceId\": \"{{commandId}}\",\n  \"targetId\": \"{{aggregateId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5d. Relier Order → OrderPlaced",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/links",
+        "description": "",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceId\": \"{{aggregateId}}\",\n  \"targetId\": \"{{eventId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5e. Validation : OK",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{collabUrl}}/api/activities?workshopId={{workshopId}}",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tries = Number(pm.collectionVariables.get('tries') || 0);",
+              "const ready = pm.response.code === 200 && pm.response.json().activities.length >= 9;",
+              "if (!ready && tries < 20) {",
+              "  pm.collectionVariables.set('tries', tries + 1);",
+              "  setTimeout(() => {}, 500);",
+              "  pm.execution.setNextRequest(pm.info.requestName);",
+              "  return;",
+              "}",
+              "pm.collectionVariables.set('tries', 0);",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Modèle valide', () => pm.expect(pm.response.json().validation.status).to.eql('OK'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Demander un export PlantUML",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/export",
+        "description": "Réponse immédiate : la tâche part dans RabbitMQ.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"format\": \"PLANTUML\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 202', () => pm.response.to.have.status(202));",
+              "pm.collectionVariables.set('jobId', pm.response.json().jobId);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6b. Télécharger l'export",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{collabUrl}}/api/exports/{{jobId}}/content",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tries = Number(pm.collectionVariables.get('tries') || 0);",
+              "const ready = pm.response.code === 200;",
+              "if (!ready && tries < 20) {",
+              "  pm.collectionVariables.set('tries', tries + 1);",
+              "  setTimeout(() => {}, 500);",
+              "  pm.execution.setNextRequest(pm.info.requestName);",
+              "  return;",
+              "}",
+              "pm.collectionVariables.set('tries', 0);",
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Diagramme complet', () => {",
+              "  pm.expect(pm.response.text()).to.match(/^@startuml/);",
+              "  pm.expect(pm.response.text()).to.include('OrderPlaced');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6c. Notification reçue",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{collabUrl}}/api/notifications",
+        "description": ""
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Une notification d\\'export', () => pm.expect(pm.response.json()).to.have.lengthOf(1));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7a. Lien interdit : Actor → Event",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}/links",
+        "description": "La grammaire de l'Event Storming est garantie par l'agrégat Workshop.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceId\": \"{{actorId}}\",\n  \"targetId\": \"{{eventId}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 422', () => pm.response.to.have.status(422));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7b. Accès sans jeton refusé",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{modelingUrl}}/api/workshops/{{workshopId}}",
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
